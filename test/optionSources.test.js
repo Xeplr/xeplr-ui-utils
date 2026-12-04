@@ -36,6 +36,13 @@ check('...and nothing while something they need is not chosen', (await src.fetch
 
 check('an answer that is itself the list is read as one', JSON.stringify(await src.fetchOptions('roles')) === '[{"value":"Accounts","label":"Accounts"},{"value":"Sales","label":"Sales"}]')
 
+console.log('\nlocked options')
+const lockedSrc = createOptionSources({
+  runs: { url: '/runs', value: 'id', label: 'name', locked: 'locked', why: 'why' }
+}, async () => ({ dataArray: [{ id: 'f1', name: 'Churn', locked: false, why: null }, { id: 'f2', name: 'Fraud', locked: true, why: 'Needs an AutoML seat' }] }))
+const runs = await lockedSrc.fetchOptions('runs')
+check('a row the host marks locked is still offered, saying why', JSON.stringify(runs) === '[{"value":"f1","label":"Churn"},{"value":"f2","label":"Fraud","locked":true,"why":"Needs an AutoML seat"}]', runs)
+
 const failed = results.filter(([, c]) => !c).length
 console.log(`\n${results.length - failed}/${results.length} passed`)
 process.exit(failed ? 1 : 0)

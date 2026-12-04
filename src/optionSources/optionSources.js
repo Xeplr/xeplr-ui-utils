@@ -17,7 +17,7 @@
 // (@xeplr/ui-account's authFetch), so this package never learns about logins.
 
 /**
- * @param {object} sources    { kind: { url, value?='id', label?, key?='dataArray', where? } }
+ * @param {object} sources    { kind: { url, value?='id', label?, key?='dataArray', where?, locked?, why? } }
  * @param {Function} fetchJson (path) → Promise of the parsed answer
  */
 // `where`: only rows with these values, e.g. { connectionType: 'api' } so a
@@ -32,6 +32,15 @@ function listOf(res, src) {
   if (Array.isArray(res)) return res
   return (res && res[src.key || 'dataArray']) || []
 }
+// `locked`: the name of a row's field saying it is offered but cannot be
+// picked (a model shared with someone who has no seat for it), and `why`: the
+// field saying why. Such an option comes back { value, label, locked: true,
+// why } — shown greyed with its reason, never silently left out: "you may not"
+// and "there is none" are different facts.
+function lockOf(src, row) {
+  if (!src.locked || !row[src.locked]) return null
+  return { locked: true, why: (src.why && row[src.why]) || '' }
+}
 function matchesWhere(src, row) {
   return Object.entries(src.where || {}).every(([k, v]) => row[k] === v)
 }
@@ -44,7 +53,8 @@ export function createOptionSources(sources, fetchJson) {
   }
 
   /**
-   * One list, as [{ value, label }]. `filter` narrows a dependent list — the
+   * One list, as [{ value, label }] — plus { locked: true, why } on a row
+   * the host's `locked` field marks. `filter` narrows a dependent list — the
    * databases on the chosen connection — as a query parameter, and, with
    * `clientKey`, again in the browser for an endpoint that ignores it.
    */
@@ -60,7 +70,7 @@ export function createOptionSources(sources, fetchJson) {
     return rows
       .filter((r) => matchesWhere(src, r))
       .filter((r) => (filter && filter.clientKey ? r[filter.clientKey] === filter.value : true))
-      .map((r) => ({ value: r[src.value || 'id'], label: r[src.label] || r[src.value || 'id'] }))
+      .map((r) => Object.assign({ value: r[src.value || 'id'], label: r[src.label] || r[src.value || 'id'] }, lockOf(src, r)))
   }
 
   /**
