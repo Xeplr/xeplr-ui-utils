@@ -40,7 +40,7 @@ design `src/<f>/designs/*Sample.jsx` + `.css`, re-exported by `designs/index.js`
   (self-mounting DOM, Promise answer, inline styles reading `--xeplr-*` tokens).
 - **progress** — `progressSource.js`: `attachProgressSource()` (app adapts its stream once), `subscribeToProgress(key)`,
   `describeProgress()`/`describeComplete()` (sentence built client side) · `ProgressNotifier.jsx` (default export, hidden until its key fires).
-- `optionSources/optionSources.js` → `createOptionSources(sources, fetchJson)` (`optionsFrom` lists for ui-jobs/X-Flow).
+- `optionSources/optionSources.js` → `createOptionSources(sources, fetchJson)` (`optionsFrom` lists for ui-jobs/X-Flow; a source's `locked`/`why` fields → `{ locked: true, why }` options, shown greyed).
 - `fields/fieldLabel.js` → `fieldLabel()` (camelCase field → words). `theme/index.js` + `default.theme.json` →
   `resolveTheme`, `getThemeVariant`, `getChartOptions`, `inputStyleVars`, `deepMerge`. `data/` → `COUNTRIES`, `STATES`, `STATES_IN`.
 

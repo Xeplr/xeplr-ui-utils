@@ -530,6 +530,7 @@ await sources.fetchSuggestions('procedureParams', { connectionId, procedure })  
 - **A kind nobody configured** is `has() === false`: show a text box. An empty dropdown looks broken.
 - **`where`** keeps only rows with those values, e.g. `{ connectionType: 'api' }`: sent to the server as query values and checked again in the browser.
 - **`key`** names the list in a hand-written endpoint's answer (default `dataArray`); an answer that is itself a list is read as one. Guessing the key wrong would show an empty list and no error.
+- **`locked` / `why`** name a row's fields that say it is offered but cannot be picked, and why: `{ url: '/automl-forecasts/choices', value: 'id', label: 'name', locked: 'locked', why: 'why' }`. Such a row comes back `{ value, label, locked: true, why }`, and the screen shows it greyed with its reason (a model shared with someone who has no seat for it). "You may not" and "there is none" are different facts, so it is never left out.
 - **Pure, no React, no login of its own:** the host passes its own fetch.
 
 ## `fieldLabel`
