@@ -6,7 +6,7 @@ const check = (name, cond, extra) => { results.push([name, cond]); console.log((
 console.log('\noption sources')
 const asked = []
 const DATA = {
-  '/connectioninfo': { dataArray: [{ id: 'c1', label: 'ERP', connectionType: 'database' }, { id: 'c2', label: 'Bank', connectionType: 'database' }, { id: 'a1', label: 'Bank API', connectionType: 'api' }] },
+  '/connectioninfo': { dataArray: [{ id: 'c1', label: 'ERP', connectionType: 'database' }, { id: 'c2', label: 'Bank', connectionType: 'database' }, { id: 'a1', label: 'Bank API', connectionType: 'api' }, { id: 's1', label: 'Acme store', connectionType: 'shopify' }, { id: 'g1', label: 'Sales sheets', connectionType: 'google_sheets' }] },
   '/dbinfo': { dataArray: [{ id: 'd1', dbName: 'erp_main', connectionId: 'c1' }, { id: 'd2', dbName: 'bank', connectionId: 'c2' }] },
   '/warehouse/tables': { tables: [{ id: 't1', name: 'sales' }] },
   '/params': { params: [{ name: 'from' }, { name: 'to' }] },
@@ -16,6 +16,7 @@ const fetchJson = async (path) => { asked.push(path); return DATA[path.split('?'
 const src = createOptionSources({
   connections: { url: '/connectioninfo', value: 'id', label: 'label', where: { connectionType: 'database' } },
   apis: { url: '/connectioninfo', value: 'id', label: 'label', where: { connectionType: 'api' } },
+  services: { url: '/connectioninfo', value: 'id', label: 'label', where: { connectionType: ['api', 'shopify', 'google_sheets'] } },
   databases: { url: '/dbinfo', value: 'id', label: 'dbName' },
   tables: { url: '/warehouse/tables', value: 'id', label: 'name', key: 'tables' },
   params: { url: '/params', value: 'name', key: 'params' },
@@ -28,6 +29,8 @@ check('labels to show, ids to store', JSON.stringify(conns) === '[{"value":"c1",
 const dbs = await src.fetchOptions('databases', { name: 'connectionId', value: 'c1', clientKey: 'connectionId' })
 const apis = await src.fetchOptions('apis')
 check('where: only the kind asked for, asked of the server too', JSON.stringify(apis) === '[{"value":"a1","label":"Bank API"}]' && asked.includes('/connectioninfo?limit=0&connectionType=api'), apis)
+const services = await src.fetchOptions('services')
+check('where with a list: any one of them, checked in the browser (not sent)', JSON.stringify(services.map((o) => o.value)) === '["a1","s1","g1"]' && asked.includes('/connectioninfo?limit=0'), services)
 check('a dependent list is narrowed, on the server and in the browser', dbs.length === 1 && dbs[0].label === 'erp_main' && asked.includes('/dbinfo?limit=0&connectionId=c1'), dbs)
 check('a hand-written endpoint answers under its own key', (await src.fetchOptions('tables'))[0].label === 'sales')
 check('nothing configured: nothing asked', (await src.fetchOptions('folders')).length === 0 && !asked.some((p) => p.includes('folders')))
