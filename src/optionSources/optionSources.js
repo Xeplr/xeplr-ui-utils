@@ -17,14 +17,18 @@
 // (@xeplr/ui-account's authFetch), so this package never learns about logins.
 
 /**
- * @param {object} sources    { kind: { url, value?='id', label?, key?='dataArray', where?, locked?, why? } }
+ * @param {object} sources    { kind: { url, value?='id', label?, key?='dataArray', where? (a value or a list of them), locked?, why? } }
  * @param {Function} fetchJson (path) → Promise of the parsed answer
  */
 // `where`: only rows with these values, e.g. { connectionType: 'api' } so a
 // step that calls an API lists API connections and not database ones. Sent as
 // query values, and checked again here for an endpoint that ignores them.
+// A list is any one of them ({ connectionType: ['api', 'shopify'] }): a step
+// that reads a service lists API and service connections. A list is checked
+// here only — a generic route takes one value per column.
 function whereQuery(src) {
-  return Object.entries(src.where || {}).map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('')
+  return Object.entries(src.where || {}).filter(([, v]) => !Array.isArray(v))
+    .map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('')
 }
 // The list in an answer: under `key` (default dataArray), or the answer
 // itself when it IS a list — the auth service's /admin/roles answers so.
@@ -42,7 +46,7 @@ function lockOf(src, row) {
   return { locked: true, why: (src.why && row[src.why]) || '' }
 }
 function matchesWhere(src, row) {
-  return Object.entries(src.where || {}).every(([k, v]) => row[k] === v)
+  return Object.entries(src.where || {}).every(([k, v]) => (Array.isArray(v) ? v.includes(row[k]) : row[k] === v))
 }
 
 export function createOptionSources(sources, fetchJson) {
