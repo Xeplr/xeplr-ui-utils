@@ -525,7 +525,10 @@ sources.has('connections')                       // true: show a list
 await sources.fetchOptions('connections')         // [{ value, label }]
 await sources.fetchOptions('databases', { name: 'connectionId', value: 'c1', clientKey: 'connectionId' })
 await sources.fetchSuggestions('procedureParams', { connectionId, procedure })   // ['from', 'to']
+await sources.fetchSuggestionRows('datasetParams', { datasetId })                  // [{ name, type, defaultValue }]
 ```
+
+- **`fetchSuggestionRows`** answers the same suggestions as whole rows, every field the endpoint sends. A screen uses it when it shows more than the name, like X-Flow's parameter table with each default beside its name.
 
 - **A kind nobody configured** is `has() === false`: show a text box. An empty dropdown looks broken.
 - **`where`** keeps only rows with those values, e.g. `{ connectionType: 'api' }`: sent to the server as query values and checked again in the browser. A list means any one of them (`{ connectionType: ['api', 'shopify', 'google_sheets'] }`). A list is checked in the browser only, because a generic route takes one value per column.
