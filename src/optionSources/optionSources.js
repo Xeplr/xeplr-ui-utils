@@ -83,15 +83,26 @@ export function createOptionSources(sources, fetchJson) {
    * it needs is not chosen yet.
    */
   async function fetchSuggestions(kind, query) {
+    const list = await fetchSuggestionRows(kind, query)
+    const src = all[kind]
+    return list.map((o) => String(o[src.value || 'value'])).filter(Boolean)
+  }
+
+  /**
+   * The same suggestions as whole rows, every field the endpoint answers
+   * (a parameter's type and default beside its name), for a screen that shows
+   * more than the name: X-Flow's parameter table. A row without the source's
+   * `value` field is dropped, as fetchSuggestions drops it.
+   */
+  async function fetchSuggestionRows(kind, query) {
     const src = all[kind]
     if (!src) return []
     const pairs = Object.entries(query || {})
     if (pairs.some(([, v]) => v === undefined || v === null || v === '')) return []
     const q = pairs.map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('')
     const res = await fetchJson(`${src.url}?limit=0${q}`)
-    const list = listOf(res, src)
-    return list.map((o) => String(o[src.value || 'value'])).filter(Boolean)
+    return listOf(res, src).filter((o) => o && o[src.value || 'value'] != null && String(o[src.value || 'value']) !== '')
   }
 
-  return { has, fetchOptions, fetchSuggestions }
+  return { has, fetchOptions, fetchSuggestions, fetchSuggestionRows }
 }
