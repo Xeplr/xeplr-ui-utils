@@ -612,7 +612,7 @@ The designs use `xeplr-*` class prefixes (`xeplr-dropdown-*`, `xeplr-daterange-*
 | DateRange, RangeField, ProgressNotifier | `--xeplr-surface`, `--xeplr-surface-2`, `--xeplr-border`, `--xeplr-border-strong`, `--xeplr-border-secondary`, `--xeplr-muted`, `--xeplr-muted-2`, `--xeplr-text`, `--xeplr-hover`, `--xeplr-accent`, `--xeplr-danger`, `--xeplr-success` | light fallbacks. Of these, `ui-account`'s `theme.css` defines only accent, danger, success and border-secondary. |
 | ColorPicker, Panel | `--xeplr-bg-primary`, `--xeplr-bg-secondary`, `--xeplr-border-primary`, `--xeplr-border-focus`, `--xeplr-text-primary/-secondary/-muted`, `--xeplr-accent`, `--xeplr-accent-soft` | light fallbacks |
 | TextField | `--xeplr-input-text-*` (gap, padding, bg, colour, font size, placeholder, each border edge, border colour/hover/focus, radius, the full label font, help text, focus ring, invalid) | shipped defaults |
-| NumberField, DateField (and so RangeField's two inputs), FileUpload | fixed dark colours, no variables | — |
+| NumberField, DateField (and so RangeField's two inputs), FileUpload | `--xeplr-input-bg/-border/-text`, `--xeplr-border-focus`, `--xeplr-bg-active/-tertiary/-hover`, `--xeplr-text-primary/-secondary/-muted`, `--xeplr-accent`, `--xeplr-accent-hover`, `--xeplr-accent-text`, `--xeplr-danger*`, `--xeplr-success*` — so they follow whichever of ui-account's themes the person picked | the old dark colours |
 
 `@xeplr/ui-account`'s `ThemeProvider` puts the class `xeplr-theme-{dark|light|medium|bright}` on a wrapper `div`, and its `src/designs/theme.css` defines the tokens for those classes. Load that stylesheet and wrap the app to theme the first two rows.
 
