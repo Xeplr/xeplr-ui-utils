@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { uploadFile } from './uploadFile.js';
+import { uploadToS3, s3UploadUrl } from './s3Upload.js';
 
 /**
  * @param {object} options
@@ -11,6 +12,10 @@ import { uploadFile } from './uploadFile.js';
  * @param {object} [options.extraData] - Additional form data
  * @param {function} [options.onSuccess] - Called with server response
  * @param {function} [options.onError] - Called with error
+ * @param {object} [options.connection] - A saved connection ({ id, connectionType }) to upload to. An S3
+ *   one sends each file straight to its bucket (uploadToS3); the server only signs. Anything else: the app's upload.
+ * @param {string} [options.connectionsBase='/api/connections'] - Where @xeplr/connections' routes are mounted
+ * @param {string} [options.s3Url] - Instead of connection: the `<base>/<id>/s3` address itself
  */
 export function useFileUploadController(options = {}) {
   var [files, setFiles] = useState([]);
@@ -20,9 +25,14 @@ export function useFileUploadController(options = {}) {
   var [result, setResult] = useState(null);
   var [dragOver, setDragOver] = useState(false);
   var inputRef = useRef(null);
+  var stopRef = useRef(null);
+
+  // Straight to S3 when the target is an S3 connection; the app's own upload otherwise.
+  var directUrl = options.s3Url || s3UploadUrl(options.connectionsBase || '/api/connections', options.connection);
 
   var allowedTypes = options.allowedTypes || ['*'];
-  var maxSize = options.maxSize || 5 * 1024 * 1024;
+  // Through the app: 5 MB unless told. Straight to a bucket the server's maxBytes decides; 5 GB here.
+  var maxSize = options.maxSize || (directUrl ? 5 * 1024 * 1024 * 1024 : 5 * 1024 * 1024);
   var maxFiles = options.maxFiles || 1;
 
   function isTypeAllowed(mimetype) {
@@ -117,7 +127,7 @@ export function useFileUploadController(options = {}) {
     setUploading(true);
     setProgress(0);
     try {
-      var response = await uploadFile(files, {
+      var response = directUrl ? await sendToBucket() : await uploadFile(files, {
         url: options.url,
         fieldName: options.fieldName,
         extraData: options.extraData,
@@ -131,8 +141,35 @@ export function useFileUploadController(options = {}) {
       setError(err.message);
       if (options.onError) options.onError(err);
     } finally {
+      stopRef.current = null;
       setUploading(false);
     }
+  }
+
+  /** Each file straight to the bucket, one after another; one answer, or a list for several. */
+  async function sendToBucket() {
+    var stop = new AbortController();
+    stopRef.current = stop;
+    var total = files.reduce(function(sum, f) { return sum + f.size; }, 0);
+    var before = 0;
+    var answers = [];
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      answers.push(await uploadToS3(file, {
+        url: directUrl,
+        signal: stop.signal,
+        onProgress: function(percent, loaded) {
+          setProgress(total ? Math.round(((before + loaded) / total) * 100) : 100);
+        }
+      }));
+      before += file.size;
+    }
+    return answers.length === 1 ? answers[0] : answers;
+  }
+
+  /** Stop an upload straight to a bucket (its parts are dropped). */
+  function cancelUpload() {
+    if (stopRef.current) stopRef.current.abort();
   }
 
   return {
@@ -154,10 +191,12 @@ export function useFileUploadController(options = {}) {
     openFilePicker,
     removeFile,
     clear,
+    cancelUpload,
 
     // Config (for view to read)
     allowedTypes,
     maxSize,
-    maxFiles
+    maxFiles,
+    direct: Boolean(directUrl)
   };
 }

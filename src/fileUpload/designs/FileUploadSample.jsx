@@ -9,8 +9,8 @@ function formatSize(bytes) {
 export default function FileUploadSample({
   files, uploading, progress, error, result, dragOver, inputRef,
   handleChange, handleDragOver, handleDragLeave, handleDrop,
-  handleUpload, openFilePicker, removeFile, clear,
-  allowedTypes, maxSize, maxFiles
+  handleUpload, openFilePicker, removeFile, clear, cancelUpload,
+  allowedTypes, maxSize, maxFiles, direct
 }) {
   return (
     <div className="xeplr-upload-container">
@@ -68,9 +68,15 @@ export default function FileUploadSample({
         <button type="button" onClick={handleUpload} disabled={uploading || files.length === 0} className="xeplr-upload-btn xeplr-upload-btn-primary">
           {uploading ? 'Uploading...' : 'Upload'}
         </button>
-        <button type="button" onClick={clear} disabled={uploading} className="xeplr-upload-btn xeplr-upload-btn-secondary">
-          Clear
-        </button>
+        {uploading && direct ? (
+          <button type="button" onClick={cancelUpload} className="xeplr-upload-btn xeplr-upload-btn-secondary xeplr-upload-stop">
+            Stop
+          </button>
+        ) : (
+          <button type="button" onClick={clear} disabled={uploading} className="xeplr-upload-btn xeplr-upload-btn-secondary">
+            Clear
+          </button>
+        )}
       </div>
     </div>
   );

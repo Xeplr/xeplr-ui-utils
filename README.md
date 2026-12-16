@@ -313,8 +313,33 @@ configureUpload({ url: '/uploads', getHeaders: () => ({ Authorization: 'Bearer '
 | `fieldName` | `string` | `'file'` | Form field each file is appended under |
 | `extraData` | `object` | — | Extra form fields |
 | `onSuccess` / `onError` | `(response)` / `(error)` | — | |
+| `connection` | `{ id, connectionType }` | — | A saved connection to upload to. An **S3** one sends each file straight to its bucket ([below](#straight-to-an-s3-bucket-uploadtos3)); any other type uses the app's upload. |
+| `connectionsBase` | `string` | `'/api/connections'` | Where `@xeplr/connections`' routes are mounted |
+| `s3Url` | `string` | — | Instead of `connection`: the `<base>/<id>/s3` address |
 
 `uploadFile` POSTs `multipart/form-data` with `XMLHttpRequest`, so it can report upload progress. The default URL is `/internal/upload`. `getHeaders()`, if set, is called on **every** upload, so headers such as an auth token are always current. Otherwise the static `headers` are used. The response must be JSON. A non-2xx response rejects with the response's `error` or "Upload failed". If any picked file breaks a rule, the whole selection is rejected with a message naming that file.
+
+### Straight to an S3 bucket: `uploadToS3`
+
+Given an S3 connection, `FileUploadPage` (and `useFileUploadController`) sends the file from the browser straight to the bucket, and the server only signs. The page then shows **Stop** while it uploads (`cancelUpload`), its size limit is 5 GB unless `maxSize` says otherwise (the server's `maxBytes` decides in the end), and `onSuccess` gets `{ bucket, key, bytes, contentType, etag, versionId }` (a list for several files).
+
+```jsx
+<FileUploadPage connection={{ id: savedId, connectionType: 's3' }} onSuccess={(res) => save(res.key)} />
+
+// or on its own
+import { uploadToS3, s3UploadUrl } from '@xeplr/ui-utils'
+var url = s3UploadUrl('/api/connections', connection)        // null unless connectionType is 's3'
+var res = await uploadToS3(file, { url, onProgress: (pct) => setPct(pct), signal: stop.signal })
+```
+
+- **Against `@xeplr/connections` 0.7+** `POST <base>/<id>/s3/start|links|finish|cancel`. Those JSON calls go through `signedFetch` (the app's sign-in, renewed on a 401). The PUTs go to S3 with no app headers, and the bucket's login never reaches the browser.
+- **Small files go in one PUT** (up to 64 MB, the server decides). **Big files go in parts**, 4 at a time (`concurrency`).
+  - Links run out after minutes. One within a minute of expiring is renewed first, in batches of up to 100.
+  - A part that fails (network error, 5xx, 408, 429, or a 403 from an expired link) is tried again up to `retries` (3) times, with a growing pause.
+  - The first part that fails for good stops the rest, and the upload is cancelled, so its parts are dropped.
+- **Stop:** `signal` aborts the PUTs, and a big upload is cancelled (`STOPPED`).
+- **Errors keep the server's `message` and `code`** (`TOO_BIG`, `NOT_S3`, …) and `status`. They are `PART_FAILED` when the bucket refused a part (a 403 says to check the bucket's CORS and the connection's key) and `NO_ETAG` when the bucket's CORS does not expose `ETag`.
+- **The bucket's CORS** must allow this origin to `PUT` with `content-type`, and expose `ETag`.
 
 ## ImportsPage
 
