@@ -11,7 +11,7 @@ design `src/<f>/designs/*Sample.jsx` + `.css`, re-exported by `designs/index.js`
 `src/<f>/validateDesign.js` (`*_RULES`) · page `src/<f>/pages.jsx` (controller + Sample + validator).
 - `src/index.js` — the only public entry; every export below goes through it (except `url/`).
 - **fileUpload** — `uploadFile.js`: `configureUpload({url, headers|getHeaders, renew})`, `uploadFile()` (XHR + progress),
-  `uploadHeaders()`, `signedFetch()`, `renewSignIn()`, `renewAndRetry()` · `useFileUploadController.js` ·
+  `uploadHeaders()`, `signedFetch()`, `renewSignIn()`, `renewAndRetry()` · `s3Upload.js`: `uploadToS3()` (a file straight to an S3 connection's bucket over `@xeplr/connections` `/:id/s3/start|links|finish|cancel`; parts 4 at a time, links renewed, retries, cancel on failure/stop), `s3UploadUrl()` (null unless `connectionType: 's3'`), `putPart()` (XHR, fetch outside a browser), pure `partRange`/`nextBatch`/`percentOf` · `useFileUploadController.js` (`connection`/`s3Url` → direct, `cancelUpload`, `direct`) ·
   `designs/FileUploadSample.jsx` · `validateDesign.js` → `useDesignValidator()` + `FILE_UPLOAD_RULES` · `pages.jsx` → `FileUploadPage`.
 - **designCheck** — `designCheck.js`: `missingFrom()`, `ruleSelectors()`, `ruleApplies()` (`when(state)`), `ruleLabel()` ·
   `useDesignCheck.js`: the BLOCKING check (`{ref, missing}`; page renders an error instead of the design).
@@ -54,6 +54,7 @@ Sign-in: every JSON call → `signedFetch()` → `uploadHeaders()` (`getHeaders(
 
 ## To change X, edit Y
 - New upload/API header or auth rule → `fileUpload/uploadFile.js` → `configureUpload()` / `uploadHeaders()` / `renewAndRetry()`.
+- How a file goes straight to S3 (parts, retries, link renewal) → `fileUpload/s3Upload.js`; the routes it calls are `@xeplr/connections` `lib/s3Uploads.js`.
 - New import route call → `imports/importsApi.js` → `createImportsApi()`; its screen state → `useImportsController.js`.
 - How a run's progress/ending is heard → `importsApi.js` → `createRunWatcher()` (events vs poll); wording → `importProgressText()`, `checkProgressText()`.
 - Import mapping, modes (new/append/replace), blocking problems → `dataImport/dataImport.js` → `targetProblems()`, `IMPORT_MODES`.
@@ -84,6 +85,6 @@ Sign-in: every JSON call → `signedFetch()` → `uploadHeaders()` (`getHeaders(
   tests cover models and `*_RULES` (some read the Sample `.jsx` as text).
 - `test/importsApi.test.js` needs `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` and `XEPLR_IMPORTS_DIR`
   (an `@xeplr/imports` checkout with its deps); skipped otherwise. Drives the real router, real Postgres, real SSE.
-- `signedFetch.test.js` (401 → renew → retry, local http server), `watcherReopen.test.js` (watcher open/close), `imports.test.js`,
+- `signedFetch.test.js` (401 → renew → retry, local http server), `s3Upload.test.js` (uploadToS3 against a local server playing the routes and the bucket: parts, retries, expiring links, ETag, stop, cancel), `watcherReopen.test.js` (watcher open/close), `imports.test.js`,
   `dataImport.test.js`, `importModes.test.js`, `droppedRows.test.js`, `designCheck.test.js`, `validateDesign.test.js`,
   `designRules.test.js`, `urlState.test.js`, `urlStateChain.test.js`, plus one per field model.

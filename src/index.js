@@ -68,6 +68,8 @@ export { IMPORTS_RULES } from './imports/validateDesign.js';
 export { ImportsSample } from './imports/designs/index.js';
 export { ImportsPage } from './imports/pages.jsx';
 export { uploadHeaders, signedFetch, renewSignIn, renewAndRetry } from './fileUpload/uploadFile.js';
+// A file straight to an S3 connection's bucket (@xeplr/connections 0.7 /:id/s3/*): the server only signs.
+export { uploadToS3, s3UploadUrl, putPart } from './fileUpload/s3Upload.js';
 
 // NumberField — model
 export {
