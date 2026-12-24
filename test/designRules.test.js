@@ -2,6 +2,7 @@
 // so the ready-made page never reports its own design as invalid.
 import { COLOR_PICKER_RULES } from '../src/colorPicker/validateDesign.js';
 import { EXPANDERS_RULES, SETTINGS_TREE_RULES } from '../src/panel/validateDesign.js';
+import { JSON_VIEWER_RULES } from '../src/jsonViewer/validateDesign.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -15,7 +16,8 @@ console.log('\npanel kit design rules')
 for (const [name, rules, file] of [
   ['ColorPicker', COLOR_PICKER_RULES, '../src/colorPicker/designs/ColorPickerSample.jsx'],
   ['Expanders', EXPANDERS_RULES, '../src/panel/designs/ExpandersSample.jsx'],
-  ['SettingsTree', SETTINGS_TREE_RULES, '../src/panel/designs/SettingsTreeSample.jsx']
+  ['SettingsTree', SETTINGS_TREE_RULES, '../src/panel/designs/SettingsTreeSample.jsx'],
+  ['JsonViewer', JSON_VIEWER_RULES, '../src/jsonViewer/designs/JsonViewerSample.jsx']
 ]) {
   const design = source(file)
   for (const rule of rules) {

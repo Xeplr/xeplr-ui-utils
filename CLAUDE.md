@@ -33,7 +33,7 @@ design `src/<f>/designs/*Sample.jsx` + `.css`, re-exported by `designs/index.js`
 - **Fields** (each full MVC + `*Page`): `dropdown/` (`filterByQuery`, `pickSelected`; biggest controller), `dateRange/`
   (`resolveDateValue`, `resolveQuickPreset`, `QUICK_PRESETS`, `rangeProblem`), `rangeField/` (From+To pair, no popover),
   `dateField/`, `numberField/` (`sanitizeNumberInput`, `formatDisplay`), `textField/` (`toValue`, `normalise`, `validate`),
-  `colorPicker/` (`parseColor`, `formatColor`), `gridDisplayer/` (`filterRows`/`sortRows` exported as `filterGridRows`/`sortGridRows`).
+  `colorPicker/` (`parseColor`, `formatColor`), `jsonViewer/` (`entriesOf`, `isFolded`/`toggleFold`, `pathText`; a key copies `copyText(path)`), `gridDisplayer/` (`filterRows`/`sortRows` exported as `filterGridRows`/`sortGridRows`).
 - **panel** — `panel.js` (`toggleOpen`, `toggleBranch`, `decorateTree`) · `useExpandersController.js`, `useSettingsTreeController.js`
   · `designs/PanelSection.jsx` (`PanelSection`, `PanelField`), `ExpandersSample.jsx`, `SettingsTreeSample.jsx` · `ExpandersPage`, `SettingsTreePage`.
 - **Imperative, no React**: `snackbar/snackbar.js` → `raiseSnackbar()`; `confirm/confirm.js` → `raiseConfirm()`, `raiseChoice()`

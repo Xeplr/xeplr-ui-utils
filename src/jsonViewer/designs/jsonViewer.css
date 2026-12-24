@@ -1,0 +1,32 @@
+/* JSON viewer: the value as JSON is written. Monospace, indented, folding. */
+.xeplr-json {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--xeplr-text-primary, #1c1b19);
+  overflow: auto;
+}
+.xeplr-json-line { white-space: pre; display: flex; align-items: baseline; }
+.xeplr-json-children { padding-left: 18px; border-left: 1px dotted var(--xeplr-border-primary, #dcd9cf); margin-left: 7px; }
+.xeplr-json-fold {
+  width: 16px; flex: 0 0 16px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--xeplr-text-tertiary, #8d8a82); font-size: 10px; line-height: inherit;
+}
+.xeplr-json-fold.is-none { cursor: default; }
+.xeplr-json-key {
+  padding: 0 2px; border: 0; border-radius: 3px; background: none; cursor: copy;
+  font: inherit; color: var(--xeplr-json-key, #7c3aed);
+}
+.xeplr-json-key.is-index { color: var(--xeplr-text-tertiary, #8d8a82); }
+.xeplr-json-key:hover { background: var(--xeplr-accent-soft, rgba(79, 70, 229, .12)); }
+.xeplr-json-key.is-copied { background: var(--xeplr-success-soft, #dcfce7); }
+.xeplr-json-colon, .xeplr-json-punct { color: var(--xeplr-text-secondary, #57554f); }
+.xeplr-json-string { color: var(--xeplr-json-string, #15803d); }
+.xeplr-json-number { color: var(--xeplr-json-number, #b45309); }
+.xeplr-json-boolean { color: var(--xeplr-json-boolean, #2563eb); }
+.xeplr-json-null { color: var(--xeplr-text-tertiary, #8d8a82); }
+.xeplr-json-summary {
+  padding: 0 4px; border: 0; border-radius: 3px; cursor: pointer; font: inherit;
+  background: var(--xeplr-bg-tertiary, #f1efe9); color: var(--xeplr-text-secondary, #57554f);
+}
+.xeplr-json-more { color: var(--xeplr-text-tertiary, #8d8a82); font-style: italic; }
