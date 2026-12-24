@@ -103,11 +103,12 @@ export default function SelectCompany() {
 | `DroppedRowsPage` | [see below](#dropped-rows) | The rows an import's database refused, in a dialog: row, reason, Copy, Download. Built into the two pages above |
 | `GridDisplayerPage` | [see below](#griddisplayerpage) | Searchable, sortable grid of tiles you render |
 | `ColorPickerPage` | [see below](#colorpickerpage) | Swatches, no colour, a custom colour, opacity and a live preview, as one CSS colour |
+| `JsonViewerPage` | [see below](#jsonviewerpage) | A value written as JSON, folding, a key copies its path |
 | `ExpandersPage` | [see below](#panel-panelsection-panelfield-expanderspage) | Titled parts of a panel, one open at a time |
 | `SettingsTreePage` | [see below](#panel-panelsection-panelfield-expanderspage) | Nested groups of settings: cards, branches on a rail, one open per level |
 | `PanelSection`, `PanelField` | [see below](#panel-panelsection-panelfield-expanderspage) | A section card with an icon; a row with the label left and help under the control |
 | `ProgressNotifier` | [see below](#progressnotifier) | Indeterminate bar and a line of text for one event key |
-| `FileUploadSample`, `ImportsSample`, `DataImportSample`, `ImportHistorySample`, `DroppedRowsSample`, `NumberFieldSample`, `DateFieldSample`, `DateRangeSample`, `RangeFieldSample`, `DropdownSample`, `GridDisplayerSample`, `TextFieldSample`, `ColorPickerSample`, `ExpandersSample`, `SettingsTreeSample` | the matching controller's return value | The default designs, usable on their own |
+| `FileUploadSample`, `ImportsSample`, `DataImportSample`, `ImportHistorySample`, `DroppedRowsSample`, `NumberFieldSample`, `DateFieldSample`, `DateRangeSample`, `RangeFieldSample`, `DropdownSample`, `GridDisplayerSample`, `TextFieldSample`, `ColorPickerSample`, `JsonViewerSample`, `ExpandersSample`, `SettingsTreeSample` | the matching controller's return value | The default designs, usable on their own |
 
 ### Controllers (hooks)
 
@@ -126,6 +127,7 @@ export default function SelectCompany() {
 | `useDroppedRowsController(options)` | `onLoadDropped`, `onDownloadDropped` | `job, data, table {columns, rows}, summary {heading, note}, loading, error, copied, downloading, canCopy, canDownload, canView(job), open(job), close, copy, download` |
 | `useGridDisplayerController(props)` | GridDisplayerPage props | `query, setQuery, sortFields, sortValue, setSortValue, displayRows, tileFormatComponent, onSelect, onAddNew` |
 | `useColorPickerController(props)` | ColorPickerPage props | `label, value, hex, opacity, swatches [{color, selected}], custom, allowNone, allowOpacity, previewText, pick(hex), setOpacity(0–100), clear` |
+| `useJsonViewerController(props)` | JsonViewerPage props | `value, root, folded(path), toggle(path), copy(path), copied, textOf(path)` |
 | `useExpandersController(props)` | ExpandersPage props | `items` (each with `open`), `toggle(key)` |
 | `useSettingsTreeController(props)` | SettingsTreePage props | `nodes` (each with `open`, `depth`, `parentKey`, `children`), `toggle(parentKey, key)` |
 | `useDesignValidator(name, rules)` | page name, rule list | a ref for the design's container (reports, lets it load) |
@@ -449,6 +451,25 @@ function Tile({ row, isAddTile }) {
 | `sortFields` | `[{ value, label, field, direction }]` | Name (A-Z) | Each entry is one option in a single sort dropdown |
 | `onSelect` | `(row) => void` | — | Tile click |
 | `onAddNew` | `() => void` | — | If given, a leading add tile is shown |
+
+## JsonViewerPage
+
+A value written as JSON (braces, brackets, quoted text, indented), not as a table. Objects and lists fold open and shut with ▸/▾, and a long list shows its first 100 items, then "… N more". **Click a key to copy its path**, so a value can be pasted where it is wanted rather than typed from memory.
+
+```jsx
+<JsonViewerPage value={sample} root={['steps', 'gate', 'output']}
+  copyText={(path) => '{' + path.join('.') + '}'} />
+```
+
+| prop | default | meaning |
+|---|---|---|
+| `value` | — | Anything JSON can hold |
+| `root` | `[]` | The path of `value` itself; a key's path starts from it |
+| `copyText` | `a.b[0].c` | `(path) => text`: what clicking a key copies |
+| `onCopy` | — | `(text, path) => void`, after it is on the clipboard |
+| `openDepth` | `3` | Objects and lists this deep start folded |
+
+Own design: `useJsonViewerController(props)` gives `value, root, folded(path), toggle(path), copy(path), copied, textOf(path)`. A design must have `.xeplr-json` (`JSON_VIEWER_RULES`). Colours read `--xeplr-json-key`, `--xeplr-json-string`, `--xeplr-json-number`, `--xeplr-json-boolean`.
 
 ## ColorPickerPage
 

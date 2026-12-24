@@ -238,6 +238,14 @@ export { COLOR_PICKER_RULES } from './colorPicker/validateDesign.js';
 export { ColorPickerSample } from './colorPicker/designs/index.js';
 export { ColorPickerPage } from './colorPicker/pages.jsx';
 
+// JsonViewer — a value written as JSON (not a table): folding, and a key copies
+// its path (`copyText(path)`, default a.b[0].c):
+export { MAX_ITEMS as JSON_MAX_ITEMS, OPEN_DEPTH as JSON_OPEN_DEPTH, kindOf as jsonKindOf, literal as jsonLiteral, entriesOf as jsonEntriesOf, summaryOf as jsonSummaryOf, pathText as jsonPathText, isFolded as jsonIsFolded, toggleFold as jsonToggleFold } from './jsonViewer/jsonViewer.js';
+export { useJsonViewerController } from './jsonViewer/useJsonViewerController.js';
+export { JSON_VIEWER_RULES } from './jsonViewer/validateDesign.js';
+export { JsonViewerSample } from './jsonViewer/designs/index.js';
+export { JsonViewerPage } from './jsonViewer/pages.jsx';
+
 // Panel — the parts of a settings panel: section cards (PanelSection), rows
 // with the label left and help under the control (PanelField), and
 // expanders, opened one at a time unless `multiple`; and a settings tree —
