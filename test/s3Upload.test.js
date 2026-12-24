@@ -94,7 +94,9 @@ done = await uploadToS3(blob(23 * MB, 'export.bin'), { url, concurrency: 3 })
 const puts = calls.filter((c) => c.put)
 check('big: every part sent, part 4 twice more after a 500 and a 503', puts.filter((c) => c.put === 4).length === 3 && new Set(puts.map((c) => c.put)).size === 5)
 check('big: the last part is the rest', puts.find((c) => c.put === 5).bytes === 3 * MB)
-check('big: three parts at a time', mostInFlight === 3)
+// At most three at a time, and more than one: on a slow machine a part can
+// finish before the third starts, so exactly 3 is not something to require.
+check('big: parts in parallel, never more than three at a time', mostInFlight >= 2 && mostInFlight <= 3)
 check('big: the missing links asked for in one batch', JSON.stringify(calls.filter((c) => c.route === 'links').map((c) => c.body.parts)) === '[[3,4,5]]')
 check('big: finish with every part and its ETag',
   JSON.stringify(done.parts.slice().sort((a, b) => a.partNumber - b.partNumber)) === JSON.stringify([1, 2, 3, 4, 5].map((n) => ({ partNumber: n, etag: '"e' + n + '"' }))))
