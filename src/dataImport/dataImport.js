@@ -113,7 +113,8 @@ export function blocksImport(problems) {
 
 /** Whether a past import can be undone: a Replace cannot — its old rows are gone. */
 export function canRollback(job) {
-  return !!job && job.status === 'completed' && job.mode !== 'replace';
+  // Kept files were loaded into nothing: nothing to roll back.
+  return !!job && job.status === 'completed' && job.mode !== 'replace' && job.kind !== 'files';
 }
 
 /** The words for a mode, for a history row: 'Replace', 'Append', 'New table'. */

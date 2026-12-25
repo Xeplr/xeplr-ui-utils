@@ -275,7 +275,9 @@ export function historyJob(row) {
   return {
     id: row.id, originalFileName: row.originalFileName, part: row.part, target: row.targetTable,
     destination: row.destination, rows: row.totalRows, rowsLoaded: row.rowsLoaded, rowsDropped: row.rowsDropped,
-    mode: row.mode, status: row.status, startedAt: row.startedAt, error: row.errorMessage, createdByName: row.createdByName
+    mode: row.mode, status: row.status, startedAt: row.startedAt, error: row.errorMessage, createdByName: row.createdByName,
+    // A kept upload (@xeplr/imports POST /keep): files in a folder, loaded into nothing.
+    kind: row.kind || null, fileCount: row.fileCount == null ? null : row.fileCount, folder: row.folder || null, comment: row.comment || null
   };
 }
 
