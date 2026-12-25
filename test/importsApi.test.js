@@ -204,6 +204,17 @@ try {
   const s3 = await api.commit({ filePath: await put('big.csv', big.join('\n')), connectionId: 'pg', dbInfoId: 'main', mappings: [{ targetTable: TABLE, mode: 'append' }] })
   check('stop', (await api.stop(s3.runId)).stopped === true && (await finish(s3.runId)).status === 'stopped')
   check('the default base path is /imports', typeof createImportsApi().run === 'function')
+  // Keep the files: the upload is XHR (the browser); the folders and the history row through the model.
+  const kf = new FormData()
+  kf.append('folder', 'Photos / Dec'); kf.append('comment', 'Showroom')
+  kf.append('files', new Blob([Buffer.alloc(40, 1)]), 'a.jpg'); kf.append('files', new Blob([Buffer.alloc(60, 2)]), 'b.jpg')
+  const keptRes = await fetch(origin + '/api/imports/keep', { method: 'POST', headers: uploadHeaders(), body: kf })
+  check('keep: 201', keptRes.status === 201)
+  const folders = await api.folders()
+  check('folders lists the kept folder with its files', folders.some((f) => f.folder === 'Photos/Dec' && f.files === 2 && f.bytes === 100))
+  const keptRow = (await api.history()).find((j) => j.kind === 'files')
+  check('the kept upload is a history row: comment, folder, count', keptRow && keptRow.originalFileName === 'Showroom' && keptRow.destination === 'Folder · Photos / Dec' && keptRow.fileCount === 2)
+  check('api.keep is a function (sent by XHR in the browser)', typeof api.keep === 'function')
 } catch (err) {
   check('no error: ' + err.message, false)
 } finally {

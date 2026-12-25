@@ -121,6 +121,7 @@ export default function SelectCompany() {
 | `useNumberFieldController(props)` | NumberFieldPage props | `type, raw, numeric, error, placeholder, disabled, decimals, formatDisplay, affix {list, selected, position, labelKey, valueKey} \| null, handleNumberChange, handleAffixChange, handleBlur` |
 | `useTextFieldController(props)` | TextFieldPage props | `type, raw, error, remaining, placeholder, disabled, required, maxLength, rows, label, help, handleChange, handleBlur, handleKeyDown, handleClear` |
 | `useFileUploadController(options)` | FileUploadPage props | `files, uploading, progress, error, result, dragOver, inputRef, handleChange, handleDragOver, handleDragLeave, handleDrop, handleUpload, openFilePicker, removeFile(i), clear, allowedTypes, maxSize, maxFiles` |
+| `useKeepFilesController(props)` | `{ basePath, onKept }` | Keep the files: `folders, folder, setFolder, comment, setComment, files, pickFiles, problem, send, sending, percent, result, summary, error, reset` ([see below](#keep-the-files-usekeepfilescontroller)) |
 | `useImportsController(props)` | ImportsPage props | `targets, targetsError, connectionId, dbInfoId, databases, chooseConnection, chooseDatabase, importing` (`{ runId, kind: 'check' \| 'import', startedAt, progress }`), `progressText, stop, historyVersion, importProps, historyProps` |
 | `useDataImportController(options)` | DataImportPage props | `file, inspecting, uploadPercent, inspected, mappings, committing, results, error, handleFileChange, updateMapping(i, patch), setFix(i, key, on), checksOf(part), modes, setMode(i, mode), problems (per mapping), checking, blocked, handleCommit, reset, accept, targetLabel` |
 | `useImportHistoryController(options)` | ImportHistoryPage props | `jobs, loading, error, rollingBackId, deletingId, reload, handleRollback(job), handleDelete(job)` |
@@ -373,6 +374,21 @@ Requests carry the headers `configureUpload` was given (`uploadHeaders()`), so s
 - Pure helpers: `importProgressText`, `checkProgressText`, `runResults`, `checkResult` (a finished check in `onInspect`'s shape — `{ format, parts, checks, rows }`, `rows` each part's `{ rows, over }` count from @xeplr/imports 2.0.6+, else null — or its error), `historyJob`, `databasesOf`, `fileNameOf`, `uploaderFor(api, upload)` (how a picked file is sent), `ACCEPT` (exported as `IMPORT_ACCEPT`: the files it reads, Parquet among them).
 
 A custom design receives the controller's values plus `importSection` and `historySection` as elements.
+
+### Keep the files: `useKeepFilesController`
+
+Files kept as they are in a folder of the company's own area, loaded into nothing (`@xeplr/imports` 2.3+ `POST /keep`): photos, PDFs, drawings. A controller only (no design ships): the app draws it in its own Upload page (BI: step 1 "Where should it go?" → *Keep the files*).
+
+```js
+const k = useKeepFilesController({ basePath: API_BASE + '/imports', onKept: (result) => {} })
+// k.folders [{ folder, files, bytes }], k.folder / k.setFolder ("Furniture / 2026-12"), k.comment / k.setComment,
+// k.files / k.pickFiles(fileList), k.problem (why Send is not ready), k.send(), k.sending, k.percent,
+// k.result { id, folder, files, bytes, names }, k.summary ("412 files kept in Furniture / 2026-12"), k.error, k.reset()
+```
+
+- Many files in one request (`uploadFile` with `fieldName: 'files'`), each up to the server's `UPLOAD_MAX_MB`; the percentage is the whole request's.
+- `keepFolderProblem(name)` is the server's own folder rule in the browser (1–3 names of letters, digits, spaces, `- _ .`, never `..`); `folderLabel('Furniture/2026-12')` → `Furniture / 2026-12`; `keptSummary(result)`.
+- The api: `api.keep(files, { folder, comment }, onProgress)`, `api.folders()`. A kept upload is a row of `api.history()` with `kind: 'files'`, `fileCount`, `folder`, `comment`.
 
 ## DataImportPage
 

@@ -20,6 +20,33 @@ export function uploaderFor(api, upload) {
   return function(file, onProgress) { return upload(file, onProgress, { standard: api.upload }); };
 }
 
+/**
+ * Why a kept-files folder name would be refused, or null — the same rule
+ * @xeplr/imports' kept.folderName() applies: one to three names joined by
+ * "/", each of letters, digits, spaces, "-", "_" and ".", never "." or "..".
+ */
+export function keepFolderProblem(given) {
+  var parts = String(given || '').split('/').map(function(p) { return p.trim(); }).filter(Boolean);
+  if (!parts.length) return 'Name the folder the files go in.';
+  if (parts.length > 3) return 'A folder is at most 3 levels deep ("Furniture / 2026-12").';
+  for (var i = 0; i < parts.length; i++) {
+    if (!/^[A-Za-z0-9 _.\-]{1,80}$/.test(parts[i]) || parts[i] === '.' || parts[i] === '..') {
+      return '"' + parts[i] + '" cannot be part of a folder name: use letters, digits, spaces, - _ and .';
+    }
+  }
+  return null;
+}
+
+/** "Furniture/2026-12" → "Furniture / 2026-12", as a folder is shown. */
+export function folderLabel(folder) { return String(folder || '').split('/').join(' / '); }
+
+/** "412 photos kept in Furniture / 2026-12" — what a finished keep says. */
+export function keptSummary(result) {
+  if (!result) return '';
+  var n = result.files || 0;
+  return n.toLocaleString('en-IN') + ' file' + (n === 1 ? '' : 's') + ' kept in ' + folderLabel(result.folder);
+}
+
 /** The files the import reads, for the file input. */
 export var ACCEPT = '.csv,.json,.xlsx,.xls,.parquet';
 
@@ -49,6 +76,13 @@ export function createImportsApi(basePath) {
     dropped: function(id) { return call('GET', '/history/' + encodeURIComponent(id) + '/dropped'); },
     rollback: function(id) { return call('POST', '/history/' + encodeURIComponent(id) + '/rollback'); },
     remove: function(id) { return call('POST', '/history/' + encodeURIComponent(id) + '/delete'); },
+    // KEEP THE FILES (@xeplr/imports POST /keep): many files into a folder,
+    // loaded into nothing → { id, folder, files, bytes, names }.
+    keep: function(files, fields, onProgress) {
+      return uploadFile(files, { url: base + '/keep', fieldName: 'files', onProgress: onProgress,
+        extraData: { folder: (fields && fields.folder) || '', comment: (fields && fields.comment) || '' } });
+    },
+    folders: async function() { return (await call('GET', '/folders')).dataArray || []; },
     /** The dropped rows as a file: { blob, name } — saving it is the page's job. */
     droppedFile: async function(id) {
       var res = await signedFetch(base + '/history/' + encodeURIComponent(id) + '/dropped/file');

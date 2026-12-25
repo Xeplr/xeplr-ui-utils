@@ -1,10 +1,17 @@
-import { importProgressText, runResults, historyJob, databasesOf, fileNameOf, uploaderFor, ACCEPT } from '../src/imports/importsApi.js';
+import { importProgressText, runResults, historyJob, databasesOf, fileNameOf, uploaderFor, ACCEPT, keepFolderProblem, folderLabel, keptSummary } from '../src/imports/importsApi.js';
 
 const results = []
 const check = (name, cond) => { results.push([name, cond]); console.log((cond ? '  ok   ' : '  FAIL ') + name) }
 const throws = (fn, re) => { try { fn(); return false } catch (e) { return re.test(e.message) } }
 
 console.log('\nimports model — the import screen against @xeplr/imports')
+
+check('keep: a folder is needed', keepFolderProblem('') === 'Name the folder the files go in.')
+check('keep: three levels at most', /at most 3 levels/.test(keepFolderProblem('a/b/c/d')))
+check('keep: never "..", never odd characters', /cannot be part/.test(keepFolderProblem('a/..')) && /cannot be part/.test(keepFolderProblem('we:ird')))
+check('keep: a good name', keepFolderProblem(' Furniture / 2026-12 ') === null)
+check('keep: shown with spaces', folderLabel('Furniture/2026-12') === 'Furniture / 2026-12')
+check('keep: what a finished keep says', keptSummary({ files: 412, folder: 'Furniture/2026-12' }) === '412 files kept in Furniture / 2026-12' && keptSummary({ files: 1, folder: 'A' }) === '1 file kept in A' && keptSummary(null) === '')
 
 check('progress before the first report', importProgressText(null) === 'Importing — reading the file…')
 check('progress: rows read and written', importProgressText({ rowsRead: 412000, rowsWritten: 400000 }) === 'Importing · 412,000 rows read · 400,000 written')
