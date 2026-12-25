@@ -61,9 +61,11 @@ export { DroppedRowsPage } from './dataImport/pages.jsx';
 // <ImportsPage basePath="/api/imports" /> is all an app adds.
 export {
   createImportsApi, importProgressText, checkProgressText, runResults, checkResult, createRunWatcher, historyJob, databasesOf,
-  fileNameOf, uploaderFor, ACCEPT as IMPORT_ACCEPT
+  fileNameOf, uploaderFor, ACCEPT as IMPORT_ACCEPT, keepFolderProblem, folderLabel, keptSummary
 } from './imports/importsApi.js';
 export { useImportsController } from './imports/useImportsController.js';
+// Keep the files (@xeplr/imports POST /keep): folder, comment, files, progress — no JSX.
+export { useKeepFilesController } from './imports/useKeepFilesController.js';
 export { IMPORTS_RULES } from './imports/validateDesign.js';
 export { ImportsSample } from './imports/designs/index.js';
 export { ImportsPage } from './imports/pages.jsx';

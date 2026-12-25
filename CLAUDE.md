@@ -25,7 +25,7 @@ design `src/<f>/designs/*Sample.jsx` + `.css`, re-exported by `designs/index.js`
 - **imports** — the whole screen against `@xeplr/imports` routes. `importsApi.js`: `createImportsApi(basePath)` (all
   routes: /files, /inspect, /check-target, /commit, /runs/:id[/stop], /targets, /history…), `createRunWatcher()`
   (event stream + `LIVE_ASK_MS` safety poll, else `pollMs`), `checkResult()`, `runResults()`, `importProgressText()`,
-  `uploaderFor()`, `fileNameOf()`, `ACCEPT` · `useImportsController.js` (database picker, follow run, ✕ stop, history
+  `uploaderFor()`, `fileNameOf()`, `ACCEPT`, `keep()`/`folders()` + `keepFolderProblem()`, `folderLabel()`, `keptSummary()` · `useKeepFilesController.js` (keep the files: folder, comment, files, progress; no design ships, the app draws it) · `useImportsController.js` (database picker, follow run, ✕ stop, history
   version) · `designs/ImportsSample.jsx` · `IMPORTS_RULES` · `pages.jsx` → `ImportsPage` (nests DataImportPage + ImportHistoryPage).
 - **url** — `url/urlState.js`: `patchSearch()`, `readSearch()`, `writeFrom()`, `pendingBase()` (pure) ·
   `url/useUrlState.js`: `useUrlParams(defaults, {inUrl})`, `useUrlState(key, opts)`. NOT in `index.js`: import
