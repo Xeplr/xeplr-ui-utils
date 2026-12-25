@@ -388,7 +388,7 @@ const k = useKeepFilesController({ basePath: API_BASE + '/imports', onKept: (res
 
 - Many files in one request (`uploadFile` with `fieldName: 'files'`), each up to the server's `UPLOAD_MAX_MB`; the percentage is the whole request's.
 - `keepFolderProblem(name)` is the server's own folder rule in the browser (1–3 names of letters, digits, spaces, `- _ .`, never `..`); `folderLabel('Furniture/2026-12')` → `Furniture / 2026-12`; `keptSummary(result)`.
-- The api: `api.keep(files, { folder, comment }, onProgress)`, `api.folders()`. A kept upload is a row of `api.history()` with `kind: 'files'`, `fileCount`, `folder`, `comment`.
+- The api: `api.keep(files, { folder, comment }, onProgress)`, `api.folders()`. A kept upload is a row of `api.history()` with `kind: 'files'`, `fileCount`, `folder`, `comment` (kept by `historyJob`), and `canRollback()` is false for it.
 
 ## DataImportPage
 

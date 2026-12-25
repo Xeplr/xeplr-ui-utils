@@ -35,6 +35,7 @@ check('a long list is cut: six named, the rest counted', /"f" and 2 more/.test(t
 check('an error blocks the import', blocksImport(p) && !blocksImport(targetProblems('t', 'append', same)) && !blocksImport(undefined))
 check('a completed Append can be rolled back', canRollback({ status: 'completed', mode: 'append' }) && canRollback({ status: 'completed' }))
 check('a Replace cannot — its old rows are gone', !canRollback({ status: 'completed', mode: 'replace' }))
+check('kept files are not rolled back: nothing was loaded', !canRollback({ status: 'completed', kind: 'files' }))
 check('a failed import is not rolled back', !canRollback({ status: 'failed', mode: 'append' }) && !canRollback(null))
 check('mode labels for the history', modeLabel('replace') === 'Replace' && modeLabel('new') === 'New table' && modeLabel(undefined) === '')
 

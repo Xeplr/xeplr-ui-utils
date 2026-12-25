@@ -35,6 +35,9 @@ check('a run with no results is an empty list', runResults({ status: 'complete',
 const job = historyJob({ id: 'j', originalFileName: 'a.csv', part: null, targetTable: 't', destination: 'L / M', totalRows: 5,
   rowsLoaded: 4, rowsDropped: 1, mode: 'replace', status: 'completed', startedAt: 'x', errorMessage: null, createdByName: 'V' })
 check('a history row in the history page shape', job.target === 't' && job.rows === 5 && job.rowsDropped === 1 && job.mode === 'replace' && job.createdByName === 'V' && job.destination === 'L / M')
+const keptJob = historyJob({ id: 'k', kind: 'files', originalFileName: 'Showroom', targetTable: 'Photos/Dec', destination: 'Folder · Photos / Dec', fileCount: 412, folder: 'Photos/Dec', comment: 'Showroom', status: 'completed' })
+check('a kept upload keeps its kind, file count, folder and comment', keptJob.kind === 'files' && keptJob.fileCount === 412 && keptJob.folder === 'Photos/Dec' && keptJob.comment === 'Showroom')
+check('an import row has no kind', job.kind === null && job.fileCount === null)
 
 const targets = [{ connectionId: 'c1', label: 'A', databases: [{ id: 'd1', label: 'x' }] }, { connectionId: 'c2', label: 'B' }]
 check('the databases of the chosen connection', databasesOf(targets, 'c1')[0].id === 'd1')
