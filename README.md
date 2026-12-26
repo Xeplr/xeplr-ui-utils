@@ -390,6 +390,27 @@ const k = useKeepFilesController({ basePath: API_BASE + '/imports', onKept: (res
 - `keepFolderProblem(name)` is the server's own folder rule in the browser (1–3 names of letters, digits, spaces, `- _ .`, never `..`); `folderLabel('Furniture/2026-12')` → `Furniture / 2026-12`; `keptSummary(result)`.
 - The api: `api.keep(files, { folder, comment }, onProgress)`, `api.folders()`. A kept upload is a row of `api.history()` with `kind: 'files'`, `fileCount`, `folder`, `comment` (kept by `historyJob`), and `canRollback()` is false for it.
 
+### Many files, a table each: `useManyFilesController`
+
+Several files picked at once, each file (or each sheet of an Excel file) into its **own table**, imported **one file after another**. No route of its own: it uses the same four calls as one file's import (`useImportsController`'s `importProps`) plus the screen's `stop`, so every table is its own import in the history and rolls back alone. A controller only (no design ships): the app draws it (BI's Upload page: drop more than one file under *Into a table*).
+
+```js
+const screen = useImportsController({ basePath })
+const many = useManyFilesController({ ...screen.importProps, onStop: screen.stop })
+// many.pick(fileList)   read one after another (upload, then the check), a row per file or sheet
+// many.phase            'empty' | 'reading' | 'ready' | 'importing' | 'done';  many.reading { name, index, total, percent }
+// many.rows [{ key, fileName, part, target, mode, include, counted, checks, fixes, problems, readiness, state, open, error }]
+// many.setTarget(key, name), many.setMode(key, mode), many.setFix(key, fixKey, on), many.leaveOut(key), many.putBack(key), many.review(key)
+// many.needLook (rows that stop Import), many.canImport, many.importLabel ("Import 5 tables"), many.importAll()
+// many.stopCurrent(), many.stopRest(), many.summary { title, sub, loaded, failed, stopped, rows }, many.retryFailed(), many.reset()
+```
+
+- **Table names** come from the file (or sheet) name; two files of the same name go to `name` and `name_2` (`distinctTargets`).
+- **Each row's table is checked** as on one file (`onCheckTarget`, after a pause in typing), with the same words (`targetProblems`): a column the table lacks blocks the row; a table column the file lacks is left empty. When the check says the table **exists** and nobody chose a mode, the row turns to **Append** (`modeAfterCheck`); Replace is never picked for anyone.
+- **One after another**, from the page: the one loading carries on on the server if the page is left, the waiting ones are started from here. ✕ on a waiting row leaves it out; `stopRest()` stops the one loading and starts no more (`Not started`). A file that fails says why and the rest still run; `retryFailed()` uploads it again (the server removes a file once imported) and imports only the failed tables.
+- React-free and testable: `readFiles(picked, { upload, inspect }, on)`, `importRows(rows, { commit }, on, stopped)`, `withResults()`, `rowReadiness()`, `runState()`, `doneSummary()`, `importLabel()`, `pickedText()` (all exported). `test/manyFilesImport.test.js` runs them against the real router and Postgres.
+- `MANY_FILES_RULES` (for `useDesignCheck`, state with `many`): `#xeplr-many-import` while ready, `#xeplr-many-stop` while importing.
+
 ## DataImportPage
 
 | prop | type | meaning |

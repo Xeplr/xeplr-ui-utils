@@ -27,6 +27,12 @@ export { sanitizeTargetName, buildInitialMappings, IMPORT_MODES, DEFAULT_MODE, t
 
 // DataImport — controller
 export { useDataImportController } from './dataImport/useDataImportController.js';
+export {
+  rowsOfFile, unreadRow, distinctTargets, modeAfterCheck, problemsOf, rowReadiness, rowBlocks, importLabel, pickedText, pickedBytes,
+  runState, doneSummary, readFiles, importRows, withResults
+} from './dataImport/manyFiles.js';
+export { useManyFilesController } from './dataImport/useManyFilesController.js';
+export { MANY_FILES_RULES } from './dataImport/validateDesign.js';
 
 // DataImport — design validation
 export { DATA_IMPORT_RULES } from './dataImport/validateDesign.js';

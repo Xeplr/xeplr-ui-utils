@@ -26,7 +26,7 @@ export function checksFor(inspectResult, part) {
   return all[part == null ? '' : part] || [];
 }
 
-function initialFixes(inspectResult, part) {
+export function initialFixes(inspectResult, part) {
   var fixes = {};
   checksFor(inspectResult, part).forEach(function(c) {
     if (c.fixLabel) fixes[c.key] = c.fixDefault !== false;
