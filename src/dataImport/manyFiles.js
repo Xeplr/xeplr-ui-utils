@@ -135,7 +135,7 @@ export function doneSummary(rows, ms) {
   var title = loaded.length === tried.length
     ? (tried.length === 1 ? 'The table is loaded' : 'All ' + tried.length + ' tables loaded')
     : loaded.length + ' of ' + tried.length + ' tables loaded';
-  var said = [total.toLocaleString('en-IN') + (total === 1 ? ' row' : ' rows') + (ms != null ? ' in ' + secondsText(ms) : '') + '.'];
+  var said = [total.toLocaleString('en-US') + (total === 1 ? ' row' : ' rows') + (ms != null ? ' in ' + secondsText(ms) : '') + '.'];
   if (failed.length) said.push(failed.length === 1 ? 'One failed, and says why below.' : failed.length + ' failed, and say why below.');
   if (stopped.length) said.push(stopped.length === 1 ? 'One was stopped.' : stopped.length + ' were stopped.');
   return { title: title, sub: said.join(' '), loaded: loaded.length, failed: failed.length, stopped: stopped.length, rows: total };
