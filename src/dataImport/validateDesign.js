@@ -65,6 +65,14 @@ export var DATA_IMPORT_RULES = [
   { selector: 'input[type="file"]', label: 'File input' }
 ];
 
+// MANY FILES, A TABLE EACH (useManyFilesController), for useDesignCheck: the
+// state it is given carries the controller as `many`. While the list is
+// ready, the button that imports it; while importing, the way to stop.
+export var MANY_FILES_RULES = [
+  { selector: '#xeplr-many-import', label: 'Import button for many files', when: function(c) { return Boolean(c && c.many && c.many.phase === 'ready'); } },
+  { selector: '#xeplr-many-stop', label: 'Stop button for many files', when: function(c) { return Boolean(c && c.many && c.many.phase === 'importing'); } }
+];
+
 export var IMPORT_HISTORY_RULES = [];
 
 // Checked when the dialog opens — it is not on the page before.

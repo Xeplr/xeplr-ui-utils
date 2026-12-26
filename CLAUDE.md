@@ -16,7 +16,7 @@ design `src/<f>/designs/*Sample.jsx` + `.css`, re-exported by `designs/index.js`
 - **designCheck** — `designCheck.js`: `missingFrom()`, `ruleSelectors()`, `ruleApplies()` (`when(state)`), `ruleLabel()` ·
   `useDesignCheck.js`: the BLOCKING check (`{ref, missing}`; page renders an error instead of the design).
 - **dataImport** — `dataImport.js`: `buildInitialMappings()`, `checksFor()`, `targetProblems()`, `blocksImport()`, `IMPORT_MODES`,
-  `canRollback()`, `sanitizeTargetName()` · `droppedRows.js`: `droppedTable()`, `droppedAsTsv()`, `droppedSummary()` ·
+  `canRollback()`, `sanitizeTargetName()`, `initialFixes()` · `manyFiles.js` (many files, a table each: `rowsOfFile`, `distinctTargets`, `modeAfterCheck`, `rowReadiness`, `runState`, `doneSummary`, React-free runs `readFiles`/`importRows`/`withResults`) + `useManyFilesController.js` (no design ships; `MANY_FILES_RULES`) · `droppedRows.js`: `droppedTable()`, `droppedAsTsv()`, `droppedSummary()` ·
   `useDataImportController.js` (pick → upload → `onInspect` → mappings → `onCommit`), `useImportHistoryController.js`
   (`onList`/`onRollback`), `useDroppedRowsController.js` (`onLoadDropped`/`onDownloadDropped`) ·
   `designs/DataImportSample.jsx`, `ImportHistorySample.jsx`, `DroppedRowsSample.jsx` (both use `XeplrTable` from `@xeplr/ui-table`) ·
@@ -58,6 +58,7 @@ Sign-in: every JSON call → `signedFetch()` → `uploadHeaders()` (`getHeaders(
 - New import route call → `imports/importsApi.js` → `createImportsApi()`; its screen state → `useImportsController.js`.
 - How a run's progress/ending is heard → `importsApi.js` → `createRunWatcher()` (events vs poll); wording → `importProgressText()`, `checkProgressText()`.
 - Import mapping, modes (new/append/replace), blocking problems → `dataImport/dataImport.js` → `targetProblems()`, `IMPORT_MODES`.
+- Many files at once (order, stop, retry, Append for an existing table) → `dataImport/manyFiles.js`; its state → `useManyFilesController.js`.
 - Dropped-rows table/copy text → `dataImport/droppedRows.js`.
 - A required element of a design → that feature's `validateDesign.js` `*_RULES` (and the Sample must render it).
 - Make a page block instead of warn → wrap with `designCheck/useDesignCheck.js` (no page here uses it yet).
@@ -83,7 +84,7 @@ Sign-in: every JSON call → `signedFetch()` → `uploadHeaders()` (`getHeaders(
 ## Test
 - `npm test` = `for f in test/*.test.js; do node "$f" || exit 1; done` — plain node, stops at first failing file. No React/DOM;
   tests cover models and `*_RULES` (some read the Sample `.jsx` as text).
-- `test/importsApi.test.js` needs `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` and `XEPLR_IMPORTS_DIR`
+- `test/importsApi.test.js` and `test/manyFilesImport.test.js` need `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` and `XEPLR_IMPORTS_DIR`
   (an `@xeplr/imports` checkout with its deps); skipped otherwise. Drives the real router, real Postgres, real SSE.
 - `signedFetch.test.js` (401 → renew → retry, local http server), `s3Upload.test.js` (uploadToS3 against a local server playing the routes and the bucket: parts, retries, expiring links, ETag, stop, cancel), `watcherReopen.test.js` (watcher open/close), `imports.test.js`,
   `dataImport.test.js`, `importModes.test.js`, `droppedRows.test.js`, `designCheck.test.js`, `validateDesign.test.js`,
