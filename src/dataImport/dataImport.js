@@ -101,7 +101,7 @@ export function targetProblems(target, mode, check) {
     out.push({ level: 'ok', message: 'All ' + countOf((check.matched || []).length, 'column') + ' match the table.' });
   }
   if (mode === 'replace') {
-    out.push({ level: 'warning', message: 'Replace removes every row now in ' + name + ' and puts the file\'s rows in their place. It cannot be rolled back.' });
+    out.push({ level: 'warning', message: 'Replace removes every row now in ' + name + ' and puts the file\'s rows in their place. Unless earlier versions of this table are kept, it cannot be rolled back.' });
   }
   return out;
 }
@@ -111,10 +111,31 @@ export function blocksImport(problems) {
   return (problems || []).some(function(p) { return p.level === 'error'; });
 }
 
-/** Whether a past import can be undone: a Replace cannot — its old rows are gone. */
+/**
+ * Whether a past import can be undone. A Replace only when its old rows were
+ * kept (`versioned`, the versions plug-in): otherwise they are gone.
+ */
 export function canRollback(job) {
   // Kept files were loaded into nothing: nothing to roll back.
-  return !!job && job.status === 'completed' && job.mode !== 'replace' && job.kind !== 'files';
+  return !!job && job.status === 'completed' && (job.mode !== 'replace' || job.versioned === true) && job.kind !== 'files';
+}
+
+/** What Roll back will do to this import's table, said before anyone confirms. */
+export function rollbackWarning(job) {
+  var t = '"' + ((job && job.target) || 'the table') + '"';
+  if (job && job.versioned) {
+    return 'Puts ' + t + ' back as it was before this import: the rows it loaded are removed, and the rows it replaced or changed come back.';
+  }
+  return 'This deletes every row loaded into ' + t + ' by this import. Everything that was there before stays. This cannot be undone.';
+}
+
+/** What a finished rollback did, from the route's { mainDeleted, restored }. */
+export function rollbackDoneText(result) {
+  var r = result || {};
+  var removed = Number(r.mainDeleted || 0).toLocaleString('en-US');
+  var back = Number(r.restored || 0);
+  return 'Rolled back — ' + removed + (removed === '1' ? ' row' : ' rows') + ' removed' +
+    (back > 0 ? ', ' + back.toLocaleString('en-US') + ' it had overwritten put back.' : '.');
 }
 
 /** The words for a mode, for a history row: 'Replace', 'Append', 'New table'. */

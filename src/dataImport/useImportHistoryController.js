@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { rollbackDoneText } from './dataImport.js';
 
 /**
  * @param {object} options
@@ -8,7 +9,10 @@ import { useCallback, useEffect, useState } from 'react';
  *
  * Job shape (generic — same part/target vocabulary as useDataImportController):
  *   { id, originalFileName, part, target, rows, status, startedAt, error,
- *     destination?, rowsLoaded?, rowsDropped?, createdByName? }
+ *     destination?, rowsLoaded?, rowsDropped?, createdByName?, mode?, versioned? }
+ * versioned: the versions plug-in kept what it overwrote, so a Replace can
+ * be rolled back too (canRollback) and the old rows come back.
+ * handleRollback returns the route's result; `done` says what it did.
  * status: 'completed' | 'failed' | 'rolled-back' — only 'completed' rows are
  * rollback-able; the design decides how to render the others.
  * The `?` fields are optional context (where it went beyond the target table,
@@ -19,6 +23,8 @@ export function useImportHistoryController(options = {}) {
   var [jobs, setJobs] = useState([]);
   var [loading, setLoading] = useState(false);
   var [error, setError] = useState('');
+  // What the last rollback did ("Rolled back — 2 rows removed, 5 … put back.").
+  var [done, setDone] = useState('');
   var [rollingBackId, setRollingBackId] = useState(null);
   var [deletingId, setDeletingId] = useState(null);
 
@@ -40,9 +46,12 @@ export function useImportHistoryController(options = {}) {
   async function handleRollback(job) {
     setRollingBackId(job.id);
     setError('');
+    setDone('');
     try {
-      await options.onRollback(job);
+      var result = await options.onRollback(job);
+      setDone(rollbackDoneText(result));
       await load();
+      return result;
     } catch (err) {
       setError(err.message || 'Rollback failed');
     } finally {
@@ -63,5 +72,5 @@ export function useImportHistoryController(options = {}) {
     }
   }
 
-  return { jobs, loading, error, rollingBackId, deletingId, reload: load, handleRollback, handleDelete };
+  return { jobs, loading, error, done, rollingBackId, deletingId, reload: load, handleRollback, handleDelete };
 }

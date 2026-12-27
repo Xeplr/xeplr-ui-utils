@@ -1,4 +1,4 @@
-import { buildInitialMappings, IMPORT_MODES, DEFAULT_MODE, targetProblems, blocksImport, canRollback, modeLabel } from '../src/dataImport/dataImport.js';
+import { buildInitialMappings, IMPORT_MODES, DEFAULT_MODE, targetProblems, blocksImport, canRollback, rollbackWarning, rollbackDoneText, modeLabel } from '../src/dataImport/dataImport.js';
 
 const results = []
 const check = (name, cond) => { results.push([name, cond]); console.log((cond ? '  ok   ' : '  FAIL ') + name) }
@@ -20,8 +20,8 @@ check('Append or Replace, no such table: refused — check the name', ['append',
 check('New, the table exists: refused — choose Append or Replace', levels(targetProblems('t', 'new', same)) === 'error' &&
   /already exists\. Choose Append .* or Replace/.test(targetProblems('t', 'new', same)[0].message))
 check('Append, columns all match: said so', levels(targetProblems('t', 'append', same)) === 'ok' && /All 2 columns match/.test(targetProblems('t', 'append', same)[0].message))
-check('Replace always warns it empties the table and cannot be rolled back', levels(targetProblems('t', 'replace', same)) === 'ok,warning' &&
-  /removes every row now in "t".*cannot be rolled back/.test(targetProblems('t', 'replace', same)[1].message))
+check('Replace always warns it empties the table, and cannot be rolled back unless versions are kept', levels(targetProblems('t', 'replace', same)) === 'ok,warning' &&
+  /removes every row now in "t".*Unless earlier versions of this table are kept, it cannot be rolled back/.test(targetProblems('t', 'replace', same)[1].message))
 
 const mixed = { exists: true, matched: ['sku'], extra: ['Remarks'], missing: [{ name: 'note', required: false }, { name: 'code', required: true }] }
 const p = targetProblems('t', 'append', mixed)
@@ -35,6 +35,11 @@ check('a long list is cut: six named, the rest counted', /"f" and 2 more/.test(t
 check('an error blocks the import', blocksImport(p) && !blocksImport(targetProblems('t', 'append', same)) && !blocksImport(undefined))
 check('a completed Append can be rolled back', canRollback({ status: 'completed', mode: 'append' }) && canRollback({ status: 'completed' }))
 check('a Replace cannot — its old rows are gone', !canRollback({ status: 'completed', mode: 'replace' }))
+check('a Replace whose old rows were kept can', canRollback({ status: 'completed', mode: 'replace', versioned: true }))
+check('the warning says the old rows come back when kept', /come back/.test(rollbackWarning({ target: 'prices', versioned: true })) && /"prices"/.test(rollbackWarning({ target: 'prices', versioned: true })))
+check('…and that it deletes what it loaded when not', /deletes every row loaded into "prices"/.test(rollbackWarning({ target: 'prices' })) && !/come back/.test(rollbackWarning({ target: 'prices' })))
+check('done: removed and put back', rollbackDoneText({ mainDeleted: 2, restored: 5000 }) === 'Rolled back — 2 rows removed, 5,000 it had overwritten put back.')
+check('done: removed only', rollbackDoneText({ mainDeleted: 1, restored: 0 }) === 'Rolled back — 1 row removed.' && rollbackDoneText(undefined) === 'Rolled back — 0 rows removed.')
 check('kept files are not rolled back: nothing was loaded', !canRollback({ status: 'completed', kind: 'files' }))
 check('a failed import is not rolled back', !canRollback({ status: 'failed', mode: 'append' }) && !canRollback(null))
 check('mode labels for the history', modeLabel('replace') === 'Replace' && modeLabel('new') === 'New table' && modeLabel(undefined) === '')
