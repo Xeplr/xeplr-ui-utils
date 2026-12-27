@@ -1,7 +1,7 @@
 import './dataImport.css';
 import { XeplrTable } from '@xeplr/ui-table';
 import { raiseConfirm } from '../../confirm/confirm.js';
-import { canRollback, modeLabel } from '../dataImport.js';
+import { canRollback, modeLabel, rollbackWarning } from '../dataImport.js';
 
 var STATUS_LABEL = {
   completed: 'Completed',
@@ -36,7 +36,7 @@ var SCHEMA = {
         accessor: 'target',
         header: 'Target',
         // How it went in: a Replace is worth seeing at a glance — it is the
-        // one import that cannot be rolled back.
+        // one import that cannot be rolled back unless its old rows were kept.
         cell: function(info) {
           var job = info.row.original;
           return (
@@ -93,10 +93,10 @@ var SCHEMA = {
   }
 };
 
-export default function ImportHistorySample({ jobs, loading, error, rollingBackId, deletingId, handleRollback, handleDelete, canViewDropped, viewDropped }) {
+export default function ImportHistorySample({ jobs, loading, error, done, rollingBackId, deletingId, handleRollback, handleDelete, canViewDropped, viewDropped }) {
   async function onRollbackClick(job) {
     var ok = await raiseConfirm(
-      'This deletes every row loaded into "' + job.target + '" by this import. This cannot be undone.',
+      rollbackWarning(job),
       { title: 'Rollback this import?', confirmLabel: 'Rollback', danger: true }
     );
     if (ok) handleRollback(job);
@@ -140,6 +140,7 @@ export default function ImportHistorySample({ jobs, loading, error, rollingBackI
     <div className="xeplr-import-history">
       {loading && <p className="xeplr-data-import-hint">Loading import history…</p>}
       {error && <div className="xeplr-data-import-alert xeplr-data-import-alert-error">{error}</div>}
+      {done && !error && <div className="xeplr-data-import-alert" role="status">{done}</div>}
 
       {!loading && jobs.length === 0 && !error && (
         <p className="xeplr-data-import-hint">No imports yet.</p>

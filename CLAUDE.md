@@ -16,7 +16,7 @@ design `src/<f>/designs/*Sample.jsx` + `.css`, re-exported by `designs/index.js`
 - **designCheck** — `designCheck.js`: `missingFrom()`, `ruleSelectors()`, `ruleApplies()` (`when(state)`), `ruleLabel()` ·
   `useDesignCheck.js`: the BLOCKING check (`{ref, missing}`; page renders an error instead of the design).
 - **dataImport** — `dataImport.js`: `buildInitialMappings()`, `checksFor()`, `targetProblems()`, `blocksImport()`, `IMPORT_MODES`,
-  `canRollback()`, `sanitizeTargetName()`, `initialFixes()` · `manyFiles.js` (many files, a table each: `rowsOfFile`, `distinctTargets`, `modeAfterCheck`, `rowReadiness`, `runState`, `doneSummary`, React-free runs `readFiles`/`importRows`/`withResults`) + `useManyFilesController.js` (no design ships; `MANY_FILES_RULES`) · `droppedRows.js`: `droppedTable()`, `droppedAsTsv()`, `droppedSummary()` ·
+  `canRollback()` (a Replace only when `versioned`), `rollbackWarning()`, `rollbackDoneText()`, `sanitizeTargetName()`, `initialFixes()` · `manyFiles.js` (many files, a table each: `rowsOfFile`, `distinctTargets`, `modeAfterCheck`, `rowReadiness`, `runState`, `doneSummary`, React-free runs `readFiles`/`importRows`/`withResults`) + `useManyFilesController.js` (no design ships; `MANY_FILES_RULES`) · `droppedRows.js`: `droppedTable()`, `droppedAsTsv()`, `droppedSummary()` ·
   `useDataImportController.js` (pick → upload → `onInspect` → mappings → `onCommit`), `useImportHistoryController.js`
   (`onList`/`onRollback`), `useDroppedRowsController.js` (`onLoadDropped`/`onDownloadDropped`) ·
   `designs/DataImportSample.jsx`, `ImportHistorySample.jsx`, `DroppedRowsSample.jsx` (both use `XeplrTable` from `@xeplr/ui-table`) ·
