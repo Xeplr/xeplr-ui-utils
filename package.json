@@ -37,5 +37,8 @@
     "react-router-dom": {
       "optional": true
     }
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
   }
 }

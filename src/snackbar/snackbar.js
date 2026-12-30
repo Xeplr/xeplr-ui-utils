@@ -1,6 +1,8 @@
 var _container = null;
-var _queue = [];
-var _timer = null;
+// The toasts on screen now: { key, el, count }. A message already showing is
+// not shown again (repeatOf): it counts up (×3) and stays for the full time
+// again — a request failing in a loop once stacked a column of identical toasts.
+var _showing = [];
 
 // var(--xeplr-*, fallback) — picks up @xeplr/ui-account's theme tokens
 // (light/dark) when that stylesheet is loaded, falls back to these original
@@ -21,6 +23,24 @@ function _ensureContainer() {
   _container.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none;';
   document.body.appendChild(_container);
   return _container;
+}
+
+/** The key two toasts are "the same" by: same look, same words. */
+export function toastKey(message, design) {
+  return (design || 'default') + '\n' + String(message);
+}
+
+/** The toast on screen with this key, or null. Dismissed ones do not count. */
+export function repeatOf(showing, key) {
+  for (var i = 0; i < showing.length; i++) {
+    if (showing[i].key === key && !showing[i].dismissed) return showing[i];
+  }
+  return null;
+}
+
+/** What a toast reads: the message, then ×N once it has come again. */
+export function toastText(message, count) {
+  return count > 1 ? String(message) + ' \u00d7' + count : String(message);
 }
 
 function _createEl(message, design, duration) {
@@ -48,6 +68,7 @@ function _createEl(message, design, duration) {
 function _dismiss(el) {
   if (el._dismissed) return;
   el._dismissed = true;
+  _showing = _showing.filter(function(t) { if (t.el === el) t.dismissed = true; return t.el !== el; });
   clearTimeout(el._timeout);
   el.style.opacity = '0';
   el.style.transform = 'translateY(8px)';
@@ -69,7 +90,18 @@ export function raiseSnackbar(message, options) {
   var design = options.design || 'default';
   var duration = options.duration || DEFAULT_DURATION;
 
+  var key = toastKey(message, design);
+  var same = repeatOf(_showing, key);
+  if (same) {
+    same.count += 1;
+    same.el.textContent = toastText(message, same.count);
+    clearTimeout(same.el._timeout);
+    same.el._timeout = setTimeout(function() { _dismiss(same.el); }, duration);
+    return;
+  }
+
   var container = _ensureContainer();
   var el = _createEl(message, design, duration);
+  _showing.push({ key: key, el: el, count: 1 });
   container.appendChild(el);
 }

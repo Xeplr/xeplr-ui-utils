@@ -66,7 +66,7 @@ Sign-in: every JSON call → `signedFetch()` → `uploadHeaders()` (`getHeaders(
 - Dropdown search/sort/multi → `dropdown/dropdown.js` + `useDropdownController.js`.
 - URL-driven state semantics (push vs replace, stale closures) → `url/useUrlState.js` → `liveBase()`, `useUrlParams()`; pure parts in `urlState.js`.
 - Default colors/sizes for charts, tables, inputs → `theme/default.theme.json`; mapping to CSS vars → `theme/index.js` → `inputStyleVars()`.
-- Dialog buttons/keys → `confirm/confirm.js` → `openDialog()`. Toast look → `snackbar/snackbar.js` → `DESIGNS`.
+- Dialog buttons/keys → `confirm/confirm.js` → `openDialog()`. Toast look → `snackbar/snackbar.js` → `DESIGNS`; when two toasts count as one (×N) → `toastKey()` / `repeatOf()` (tested in `test/snackbar.test.js`).
 - New export → add to `src/index.js` (nothing is reachable otherwise, except deep imports).
 
 ## Rules and traps
