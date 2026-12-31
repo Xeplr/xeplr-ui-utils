@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  createImportsApi, importProgressText, checkProgressText, runResults, checkResult, historyJob, databasesOf, uploaderFor,
+  createImportsApi, importProgressText, checkProgressText, runResults, checkResult, historyJob, databasesOf, startTarget, uploaderFor,
   createRunWatcher
 } from './importsApi.js';
 
@@ -16,6 +16,8 @@ import {
  * @param {(file, onProgress, { standard }) => Promise<{ filePath }>} [props.upload] - the app's own way to send a file (see uploaderFor)
  * @param {{ subscribe: Function, isLive?: Function }} [props.events] - the app's event stream, so a run is heard rather
  *        than asked about (see createRunWatcher). Keep the object the same between renders.
+ * @param {() => Promise<string|null>} [props.startDatabase] - the database id to open on when the person may
+ *        import into it (e.g. the workspace's own); otherwise the first one. Read once.
  */
 export function useImportsController(props = {}) {
   var api = useMemo(function() { return createImportsApi(props.basePath); }, [props.basePath]);
@@ -37,15 +39,23 @@ export function useImportsController(props = {}) {
   var mounted = useRef(true);
   useEffect(function() { mounted.current = true; return function() { mounted.current = false; }; }, []);
 
+  var startDatabase = props.startDatabase;
   useEffect(function() {
-    api.targets().then(function(list) {
+    // The app's preferred database never blocks the screen: a failed read is none.
+    var preferred = typeof startDatabase === 'function'
+      ? Promise.resolve().then(startDatabase).catch(function() { return null; })
+      : Promise.resolve(null);
+    Promise.all([api.targets(), preferred]).then(function(got) {
       if (!mounted.current) return;
+      var list = got[0];
       setTargets(list);
       if (list.length) {
-        setConnectionId(list[0].connectionId);
-        setDbInfoId(((list[0].databases || [])[0] || {}).id || '');
+        var start = startTarget(list, got[1]);
+        setConnectionId(start.connectionId);
+        setDbInfoId(start.dbInfoId);
       }
     }, function(err) { if (mounted.current) setTargetsError(err.message); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api]);
 
   function chooseConnection(id) {

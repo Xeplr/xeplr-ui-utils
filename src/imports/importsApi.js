@@ -288,3 +288,20 @@ export function databasesOf(targets, connectionId) {
   var t = (targets || []).filter(function(x) { return x.connectionId === connectionId; })[0];
   return (t && t.databases) || [];
 }
+
+/**
+ * Where the screen starts: { connectionId, dbInfoId } of `preferId` when one
+ * of the targets holds it (the app's own choice, e.g. a workspace's
+ * database), else the first connection's first database, else nothing.
+ */
+export function startTarget(targets, preferId) {
+  var list = targets || [];
+  if (preferId) {
+    for (var i = 0; i < list.length; i++) {
+      var db = (list[i].databases || []).filter(function(d) { return String(d.id) === String(preferId); })[0];
+      if (db) return { connectionId: list[i].connectionId, dbInfoId: db.id };
+    }
+  }
+  if (!list.length) return { connectionId: '', dbInfoId: '' };
+  return { connectionId: list[0].connectionId, dbInfoId: ((list[0].databases || [])[0] || {}).id || '' };
+}
