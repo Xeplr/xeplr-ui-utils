@@ -1,4 +1,4 @@
-import { importProgressText, runResults, historyJob, databasesOf, fileNameOf, uploaderFor, ACCEPT, keepFolderProblem, folderLabel, keptSummary } from '../src/imports/importsApi.js';
+import { importProgressText, runResults, historyJob, databasesOf, startTarget, fileNameOf, uploaderFor, ACCEPT, keepFolderProblem, folderLabel, keptSummary } from '../src/imports/importsApi.js';
 
 const results = []
 const check = (name, cond) => { results.push([name, cond]); console.log((cond ? '  ok   ' : '  FAIL ') + name) }
@@ -43,6 +43,12 @@ check('versioned: false unless the route says it was kept', job.versioned === fa
 const targets = [{ connectionId: 'c1', label: 'A', databases: [{ id: 'd1', label: 'x' }] }, { connectionId: 'c2', label: 'B' }]
 check('the databases of the chosen connection', databasesOf(targets, 'c1')[0].id === 'd1')
 check('...none for one without, or unknown', databasesOf(targets, 'c2').length === 0 && databasesOf(targets, 'zz').length === 0 && databasesOf(null, 'c1').length === 0)
+const many = [{ connectionId: 'c1', databases: [{ id: 'd1' }, { id: 'd2' }] }, { connectionId: 'c3', databases: [{ id: 'd3' }] }]
+check('the start: the preferred database, with its connection', JSON.stringify(startTarget(many, 'd3')) === '{"connectionId":"c3","dbInfoId":"d3"}')
+check('...one the person may not import into: the first one', JSON.stringify(startTarget(many, 'gone')) === '{"connectionId":"c1","dbInfoId":"d1"}')
+check('...none preferred: the first one', JSON.stringify(startTarget(many, null)) === '{"connectionId":"c1","dbInfoId":"d1"}')
+check('...no targets: nothing', JSON.stringify(startTarget([], 'd1')) === '{"connectionId":"","dbInfoId":""}' && startTarget(null).dbInfoId === '')
+check('...a first connection with no databases: its connection, no database', JSON.stringify(startTarget(targets.slice(1), null)) === '{"connectionId":"c2","dbInfoId":""}')
 
 check('file name: filename* first (accents, ₹)', fileNameOf("attachment; filename=\"x.xlsx\"; filename*=UTF-8''%E2%82%B9%20rows.xlsx", 'f') === '₹ rows.xlsx')
 check('...the plain one otherwise', fileNameOf('attachment; filename="stock - dropped rows.xlsx"', 'f') === 'stock - dropped rows.xlsx')

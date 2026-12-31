@@ -66,7 +66,7 @@ export { DroppedRowsPage } from './dataImport/pages.jsx';
 // picker, import (DataImportPage), progress with ✕, history (ImportHistoryPage).
 // <ImportsPage basePath="/api/imports" /> is all an app adds.
 export {
-  createImportsApi, importProgressText, checkProgressText, runResults, checkResult, createRunWatcher, historyJob, databasesOf,
+  createImportsApi, importProgressText, checkProgressText, runResults, checkResult, createRunWatcher, historyJob, databasesOf, startTarget,
   fileNameOf, uploaderFor, ACCEPT as IMPORT_ACCEPT, keepFolderProblem, folderLabel, keptSummary
 } from './imports/importsApi.js';
 export { useImportsController } from './imports/useImportsController.js';
